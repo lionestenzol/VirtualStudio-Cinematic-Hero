@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, X } from 'lucide-react';
 import { navigationConfig } from '../config';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function Navigation() {
   const navRef = useRef<HTMLElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  if (!navigationConfig.logo) return null;
 
   useEffect(() => {
     const trigger = ScrollTrigger.create({
@@ -26,6 +21,8 @@ export function Navigation() {
       trigger.kill();
     };
   }, []);
+
+  if (!navigationConfig.logo) return null;
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -75,6 +72,8 @@ export function Navigation() {
           <button
             className="lg:hidden w-10 h-10 flex items-center justify-center text-white"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
               <X className="w-6 h-6" />
@@ -92,6 +91,9 @@ export function Navigation() {
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
         }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
       >
         <div className="flex flex-col items-center justify-center h-full gap-8">
           {navigationConfig.items.map((item, i) => (

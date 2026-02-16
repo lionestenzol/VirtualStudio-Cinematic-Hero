@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const positionRef = useRef({ x: 0, y: 0 });
-  const rafRef = useRef<number | undefined>(undefined);
+  const isVisibleRef = useRef(false);
+  const isHoveringRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Check if touch device
@@ -13,11 +12,12 @@ export function CustomCursor() {
       return;
     }
 
-    setIsVisible(true);
+    isVisibleRef.current = true;
+    if (containerRef.current) {
+      containerRef.current.style.display = 'block';
+    }
 
     const handleMouseMove = (e: MouseEvent) => {
-      positionRef.current = { x: e.clientX, y: e.clientY };
-      
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate(${e.clientX - 16}px, ${e.clientY - 16}px)`;
       }
@@ -32,7 +32,11 @@ export function CustomCursor() {
         target.closest('button') ||
         target.dataset.hover === 'true'
       ) {
-        setIsHovering(true);
+        isHoveringRef.current = true;
+        if (cursorRef.current) {
+          cursorRef.current.style.width = '48px';
+          cursorRef.current.style.height = '48px';
+        }
       }
     };
 
@@ -45,7 +49,11 @@ export function CustomCursor() {
         target.closest('button') ||
         target.dataset.hover === 'true'
       ) {
-        setIsHovering(false);
+        isHoveringRef.current = false;
+        if (cursorRef.current) {
+          cursorRef.current.style.width = '32px';
+          cursorRef.current.style.height = '32px';
+        }
       }
     };
 
@@ -57,24 +65,22 @@ export function CustomCursor() {
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseover', handleMouseEnter);
       document.removeEventListener('mouseout', handleMouseLeave);
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
     };
   }, []);
 
-  if (!isVisible) return null;
-
   return (
-    <div
-      ref={cursorRef}
-      className={`fixed top-0 left-0 pointer-events-none z-[10000] mix-blend-screen transition-[width,height] duration-200 ease-out rounded-full ${
-        isHovering ? 'w-12 h-12' : 'w-8 h-8'
-      }`}
-      style={{
-        background: 'rgba(234, 0, 0, 0.3)',
-        willChange: 'transform',
-      }}
-    />
+    <div ref={containerRef} style={{ display: 'none' }}>
+      <div
+        ref={cursorRef}
+        className="fixed top-0 left-0 pointer-events-none z-[10000] mix-blend-screen rounded-full"
+        style={{
+          width: '32px',
+          height: '32px',
+          background: 'rgba(234, 0, 0, 0.3)',
+          willChange: 'transform',
+          transition: 'width 0.2s ease-out, height 0.2s ease-out',
+        }}
+      />
+    </div>
   );
 }

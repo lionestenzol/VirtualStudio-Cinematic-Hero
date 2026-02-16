@@ -4,8 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Send } from 'lucide-react';
 import { contactConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
@@ -16,6 +14,7 @@ export function Contact() {
   const inputsRef = useRef<(HTMLDivElement | null)[]>([]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -24,8 +23,6 @@ export function Contact() {
     message: '',
   });
   const [focusedField, setFocusedField] = useState<string | null>(null);
-
-  if (!contactConfig.title) return null;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -36,6 +33,7 @@ export function Contact() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Diagonal divider line draw
         tl.fromTo(
@@ -134,10 +132,16 @@ export function Contact() {
     triggersRef.current.push(parallaxTrigger);
 
     return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!contactConfig.title) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,7 +189,7 @@ export function Contact() {
               className="text-h2 lg:text-h1 text-white font-medium mb-4"
             >
               {titleChars.map((char, i) => (
-                <span key={i} className="char inline-block">
+                <span key={i} className="char inline-block" style={{ whiteSpace: 'pre' }}>
                   {char}
                 </span>
               ))}
@@ -209,6 +213,7 @@ export function Contact() {
                 className="relative"
               >
                 <label
+                  htmlFor="contact-name"
                   className={`absolute left-0 transition-all duration-200 ${
                     focusedField === 'name' || formData.name
                       ? '-top-6 text-body-sm text-white'
@@ -218,6 +223,7 @@ export function Contact() {
                   {contactConfig.nameLabel}
                 </label>
                 <input
+                  id="contact-name"
                   type="text"
                   name="name"
                   value={formData.name}
@@ -242,6 +248,7 @@ export function Contact() {
                 className="relative"
               >
                 <label
+                  htmlFor="contact-email"
                   className={`absolute left-0 transition-all duration-200 ${
                     focusedField === 'email' || formData.email
                       ? '-top-6 text-body-sm text-white'
@@ -251,6 +258,7 @@ export function Contact() {
                   {contactConfig.emailLabel}
                 </label>
                 <input
+                  id="contact-email"
                   type="email"
                   name="email"
                   value={formData.email}
@@ -275,6 +283,7 @@ export function Contact() {
                 className="relative"
               >
                 <label
+                  htmlFor="contact-projectType"
                   className={`absolute left-0 transition-all duration-200 ${
                     focusedField === 'projectType' || formData.projectType
                       ? '-top-6 text-body-sm text-white'
@@ -284,6 +293,7 @@ export function Contact() {
                   {contactConfig.projectTypeLabel}
                 </label>
                 <select
+                  id="contact-projectType"
                   name="projectType"
                   value={formData.projectType}
                   onChange={handleInputChange}
@@ -315,6 +325,7 @@ export function Contact() {
                 className="relative"
               >
                 <label
+                  htmlFor="contact-message"
                   className={`absolute left-0 transition-all duration-200 ${
                     focusedField === 'message' || formData.message
                       ? '-top-6 text-body-sm text-white'
@@ -324,6 +335,7 @@ export function Contact() {
                   {contactConfig.messageLabel}
                 </label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
@@ -360,7 +372,8 @@ export function Contact() {
           >
             <img
               src={contactConfig.image}
-              alt="Contact"
+              alt="VirtualStudio contact"
+              loading="lazy"
               className="w-full h-full object-cover"
             />
 

@@ -3,8 +3,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { aboutConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const image1Ref = useRef<HTMLDivElement>(null);
@@ -15,10 +13,11 @@ export function About() {
   const lineRef = useRef<HTMLDivElement>(null);
   const authorTextRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!aboutConfig.titleLine1) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
+    if (!aboutConfig.titleLine1) return;
+
     const section = sectionRef.current;
     if (!section) return;
 
@@ -28,6 +27,7 @@ export function About() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Image 1 clip reveal
         tl.fromTo(
@@ -149,12 +149,18 @@ export function About() {
     triggersRef.current.push(parallaxTrigger);
 
     return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
 
-  const authorTextChars = aboutConfig.authorBio.split('');
+  if (!aboutConfig.titleLine1) return null;
+
+  const authorTextWords = aboutConfig.authorBio.split(' ');
 
   return (
     <section
@@ -180,6 +186,7 @@ export function About() {
               <img
                 src={aboutConfig.image1}
                 alt={aboutConfig.image1Alt}
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
@@ -194,6 +201,7 @@ export function About() {
               <img
                 src={aboutConfig.image2}
                 alt={aboutConfig.image2Alt}
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
@@ -241,15 +249,16 @@ export function About() {
                 <img
                   src={aboutConfig.authorImage}
                   alt={aboutConfig.authorName}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
 
               {/* Author text */}
               <div ref={authorTextRef} className="text-body text-white/60">
-                {authorTextChars.map((char, i) => (
+                {authorTextWords.map((word, i) => (
                   <span key={i} className="word inline">
-                    {char}
+                    {word}{i < authorTextWords.length - 1 ? ' ' : ''}
                   </span>
                 ))}
               </div>

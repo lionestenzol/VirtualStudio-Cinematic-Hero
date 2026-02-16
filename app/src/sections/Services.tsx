@@ -3,8 +3,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { servicesConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function Services() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -14,8 +12,7 @@ export function Services() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const mousePos = useRef({ x: 0, y: 0 });
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!servicesConfig.title || servicesConfig.services.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -27,6 +24,7 @@ export function Services() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title slide in
         tl.fromTo(
@@ -76,10 +74,14 @@ export function Services() {
     triggersRef.current.push(trigger);
 
     return () => {
+      tlRef.current?.kill();
+      tlRef.current = null;
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!servicesConfig.title || servicesConfig.services.length === 0) return null;
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const section = sectionRef.current;
@@ -134,7 +136,7 @@ export function Services() {
       {/* Floating image preview */}
       <div
         ref={imageRef}
-        className="fixed pointer-events-none z-50 w-[300px] h-[400px] opacity-0"
+        className="absolute pointer-events-none z-50 w-[300px] h-[400px] opacity-0"
         style={{
           willChange: 'transform, opacity',
         }}
@@ -144,6 +146,7 @@ export function Services() {
             src={services[activeIndex].image}
             alt={services[activeIndex].title}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         )}
       </div>

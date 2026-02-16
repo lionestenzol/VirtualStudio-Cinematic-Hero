@@ -56,10 +56,6 @@
     @apply border-border;
   }
   
-  html {
-    scroll-behavior: smooth;
-  }
-  
   body {
     @apply bg-black text-white;
     font-family: 'Geist', sans-serif;

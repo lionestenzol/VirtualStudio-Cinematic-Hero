@@ -1,26 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
 import { pricingConfig } from '../config';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function Pricing() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const [animatedPrices, setAnimatedPrices] = useState<number[]>([]);
+  const priceRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!pricingConfig.title || pricingConfig.plans.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const plans = pricingConfig.plans;
 
   useEffect(() => {
-    setAnimatedPrices(new Array(plans.length).fill(0));
-
     const section = sectionRef.current;
     if (!section) return;
 
@@ -29,6 +24,7 @@ export function Pricing() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title fade up
         tl.fromTo(
@@ -113,11 +109,9 @@ export function Pricing() {
             delay: 0.5,
             ease: 'power2.out',
             onUpdate: () => {
-              setAnimatedPrices((prev) => {
-                const newPrices = [...prev];
-                newPrices[i] = Math.round(obj.value);
-                return newPrices;
-              });
+              if (priceRefs.current[i]) {
+                priceRefs.current[i]!.textContent = '$' + Math.round(obj.value).toLocaleString() + '.00';
+              }
             },
           });
         });
@@ -127,10 +121,16 @@ export function Pricing() {
     triggersRef.current.push(trigger);
 
     return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
-  }, []);
+  }, [plans]);
+
+  if (!pricingConfig.title || pricingConfig.plans.length === 0) return null;
 
   const handleCardHover = (index: number, isEntering: boolean) => {
     const card = cardsRef.current[index];
@@ -216,9 +216,7 @@ export function Pricing() {
 
               {/* Price */}
               <div className="mb-8">
-                <span className="text-h4 lg:text-h3 font-medium tabular-nums">
-                  ${(animatedPrices[index] || 0).toLocaleString()}.00
-                </span>
+                <span className="text-h4 lg:text-h3 font-medium tabular-nums" ref={(el) => { priceRefs.current[index] = el; }}>$0.00</span>
                 <span
                   className={`text-body ml-2 ${
                     plan.featured ? 'text-black/60' : 'text-white/60'
@@ -249,6 +247,7 @@ export function Pricing() {
 
               {/* CTA Button */}
               <button
+                aria-label={`Choose ${plan.name} plan`}
                 className={`w-full py-4 text-body font-medium transition-all duration-200 ${
                   plan.featured
                     ? 'bg-black text-white hover:bg-highlight'

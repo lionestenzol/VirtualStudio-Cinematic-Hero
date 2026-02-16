@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navigation } from './components/Navigation';
 import { CustomCursor } from './components/CustomCursor';
@@ -15,8 +14,6 @@ import { Blog } from './sections/Blog';
 import { Contact } from './sections/Contact';
 import { Footer } from './sections/Footer';
 import { siteConfig } from './config';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   useEffect(() => {
@@ -48,11 +45,19 @@ function App() {
       {/* Particle field */}
       <ParticleField />
 
+      {/* Skip to content */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10001] focus:bg-highlight focus:text-white focus:px-4 focus:py-2 focus:rounded"
+      >
+        Skip to content
+      </a>
+
       {/* Navigation */}
       <Navigation />
 
       {/* Main content */}
-      <main>
+      <main id="main-content">
         <Hero />
         <About />
         <Works />
