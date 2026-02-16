@@ -4,16 +4,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Plus } from 'lucide-react';
 import { faqConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function FAQ() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const itemsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!faqConfig.title || faqConfig.faqs.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -24,6 +21,7 @@ export function FAQ() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title scale in
         tl.fromTo(
@@ -50,10 +48,14 @@ export function FAQ() {
     triggersRef.current.push(trigger);
 
     return () => {
+      tlRef.current?.kill();
+      tlRef.current = null;
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!faqConfig.title || faqConfig.faqs.length === 0) return null;
 
   const toggleItem = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -88,6 +90,7 @@ export function FAQ() {
             >
               {/* Question */}
               <button
+                id={`faq-question-${index}`}
                 className={`w-full py-6 lg:py-8 flex items-center justify-between text-left border-b transition-all duration-300 ${
                   openIndex === index
                     ? 'border-white'
@@ -98,6 +101,8 @@ export function FAQ() {
                     : 'opacity-100'
                 }`}
                 onClick={() => toggleItem(index)}
+                aria-expanded={openIndex === index}
+                aria-controls={`faq-answer-${index}`}
               >
                 <h3
                   className={`text-h5 lg:text-h4 text-white pr-8 transition-all duration-200 ${
@@ -121,6 +126,9 @@ export function FAQ() {
 
               {/* Answer */}
               <div
+                id={`faq-answer-${index}`}
+                role="region"
+                aria-labelledby={`faq-question-${index}`}
                 className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   openIndex === index
                     ? 'max-h-[500px] opacity-100'

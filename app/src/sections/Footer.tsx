@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Instagram, Dribbble, ArrowUpRight } from 'lucide-react';
+import { Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
 import { footerConfig } from '../config';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Instagram,
-  Dribbble,
+  Linkedin,
 };
 
 export function Footer() {
@@ -19,8 +17,7 @@ export function Footer() {
   const copyrightRef = useRef<HTMLDivElement>(null);
   const borderRef = useRef<HTMLDivElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!footerConfig.copyright) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -31,6 +28,7 @@ export function Footer() {
       start: 'top 90%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Marquee fade in and start
         tl.fromTo(
@@ -84,10 +82,16 @@ export function Footer() {
     triggersRef.current.push(trigger);
 
     return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!footerConfig.copyright) return null;
 
   const marqueeText = footerConfig.marqueeText;
   const highlightChars = footerConfig.marqueeHighlightChars;

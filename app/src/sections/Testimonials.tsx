@@ -4,15 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Quote } from 'lucide-react';
 import { testimonialsConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!testimonialsConfig.title || testimonialsConfig.testimonials.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -24,6 +21,7 @@ export function Testimonials() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title letter expand
         tl.fromTo(
@@ -110,10 +108,14 @@ export function Testimonials() {
     triggersRef.current.push(scrollTrigger);
 
     return () => {
+      tlRef.current?.kill();
+      tlRef.current = null;
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!testimonialsConfig.title || testimonialsConfig.testimonials.length === 0) return null;
 
   return (
     <section
@@ -162,6 +164,7 @@ export function Testimonials() {
                     src={testimonial.image}
                     alt={testimonial.name}
                     className="w-full h-full object-cover"
+                    loading="lazy"
                   />
                 </div>
 

@@ -32,8 +32,8 @@ export const navigationConfig: NavigationConfig = {
   logo: "VIRTUALSTUDIO",
   items: [
     { label: "Works", href: "#works" },
-    { label: "Process", href: "#process" },
-    { label: "Engine", href: "#engine" },
+    { label: "Services", href: "#services" },
+    { label: "About", href: "#about" },
     { label: "Pricing", href: "#pricing" },
     { label: "Contact", href: "#contact" },
   ],
@@ -56,7 +56,7 @@ export const heroConfig: HeroConfig = {
   subtitle: "Where Reality Becomes Design",
   backgroundImage: "/hero-avatar.jpg",
   servicesLabel: "VIRTUAL PRODUCTION | DIGITAL AVATARS | REAL-TIME RENDERING",
-  copyright: "© 2024 VirtualStudio",
+  copyright: "© 2025 VirtualStudio",
 };
 
 // ============================================================================
@@ -335,10 +335,10 @@ export const footerConfig: FooterConfig = {
   ],
   navLinks2: [
     { label: "Instagram", href: "#", icon: "Instagram" },
-    { label: "LinkedIn", href: "#", icon: "Dribbble" },
+    { label: "LinkedIn", href: "#", icon: "Linkedin" },
   ],
   ctaText: "Start Project",
   ctaHref: "#contact",
-  copyright: "© 2024 VirtualStudio. All rights reserved.",
+  copyright: "© 2025 VirtualStudio. All rights reserved.",
   tagline: "Crafted in the digital realm",
 };

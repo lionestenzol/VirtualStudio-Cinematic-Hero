@@ -4,8 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { worksConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function Works() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -13,10 +11,11 @@ export function Works() {
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!worksConfig.title || worksConfig.projects.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
+    if (!worksConfig.title || worksConfig.projects.length === 0) return;
+
     const section = sectionRef.current;
     if (!section) return;
 
@@ -26,6 +25,7 @@ export function Works() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title letter animation
         if (titleRef.current) {
@@ -92,10 +92,16 @@ export function Works() {
     triggersRef.current.push(scrollTrigger);
 
     return () => {
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!worksConfig.title || worksConfig.projects.length === 0) return null;
 
   const handleMouseMove = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -191,6 +197,7 @@ export function Works() {
                 <img
                   src={project.image}
                   alt={project.title}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-all duration-600 group-hover:scale-110 group-hover:brightness-110"
                 />
 

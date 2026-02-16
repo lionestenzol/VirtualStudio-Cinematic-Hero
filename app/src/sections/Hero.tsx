@@ -1,98 +1,7 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { heroConfig } from '../config';
-
-gsap.registerPlugin(ScrollTrigger);
-
-interface Particle {
-  x: number;
-  y: number;
-  size: number;
-  speedX: number;
-  speedY: number;
-  opacity: number;
-}
-
-function FloatingParticles() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particlesRef = useRef<Particle[]>([]);
-  const animationRef = useRef<number | null>(null);
-
-  const initParticles = useCallback((width: number, height: number) => {
-    const particles: Particle[] = [];
-    const particleCount = Math.floor((width * height) / 25000);
-    
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: Math.random() * 2 + 0.5,
-        speedX: (Math.random() - 0.5) * 0.3,
-        speedY: (Math.random() - 0.5) * 0.3,
-        opacity: Math.random() * 0.5 + 0.2,
-      });
-    }
-    return particles;
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      particlesRef.current = initParticles(canvas.width, canvas.height);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const animate = () => {
-      if (!ctx || !canvas) return;
-      
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      particlesRef.current.forEach((particle) => {
-        particle.x += particle.speedX;
-        particle.y += particle.speedY;
-
-        if (particle.x < 0) particle.x = canvas.width;
-        if (particle.x > canvas.width) particle.x = 0;
-        if (particle.y < 0) particle.y = canvas.height;
-        if (particle.y > canvas.height) particle.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${particle.opacity})`;
-        ctx.fill();
-      });
-
-      animationRef.current = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      window.removeEventListener('resize', resize);
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [initParticles]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 z-[5] pointer-events-none"
-      style={{ mixBlendMode: 'screen' }}
-    />
-  );
-}
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -102,12 +11,11 @@ export function Hero() {
   const servicesRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const copyrightRef = useRef<HTMLDivElement>(null);
-  const [, setLoaded] = useState(false);
   const triggersRef = useRef<ScrollTrigger[]>([]);
 
-  if (!heroConfig.title) return null;
-
   useEffect(() => {
+    if (!heroConfig.title) return;
+
     // Entry animation on load
     const tl = gsap.timeline({ delay: 0.3 });
 
@@ -168,8 +76,6 @@ export function Hero() {
       '-=1.5'
     );
 
-    setLoaded(true);
-
     // Scroll effects
     const trigger1 = ScrollTrigger.create({
       trigger: sectionRef.current,
@@ -226,6 +132,8 @@ export function Hero() {
     };
   }, []);
 
+  if (!heroConfig.title) return null;
+
   const titleChars = heroConfig.title.split('');
 
   return (
@@ -235,9 +143,6 @@ export function Hero() {
       className="relative h-screen w-full overflow-hidden perspective-container bg-black"
       style={{ perspective: '1200px' }}
     >
-      {/* Floating light particles */}
-      <FloatingParticles />
-
       {/* Vignette overlay */}
       <div
         className="absolute inset-0 z-10 pointer-events-none"
@@ -257,7 +162,7 @@ export function Hero() {
       >
         <img
           src={heroConfig.backgroundImage}
-          alt="Hero"
+          alt="VirtualStudio digital avatar"
           className="w-full h-full object-cover object-center"
           style={{ filter: 'brightness(0.85) contrast(1.05)' }}
         />

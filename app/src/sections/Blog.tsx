@@ -4,8 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Clock, Calendar } from 'lucide-react';
 import { blogConfig } from '../config';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function Blog() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -13,8 +11,8 @@ export function Blog() {
   const postsRef = useRef<(HTMLDivElement | null)[]>([]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
-
-  if (!blogConfig.title || blogConfig.posts.length === 0) return null;
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const timeoutsRef = useRef<number[]>([]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -25,6 +23,7 @@ export function Blog() {
       start: 'top 80%',
       onEnter: () => {
         const tl = gsap.timeline();
+        tlRef.current = tl;
 
         // Title typewriter effect
         if (titleRef.current) {
@@ -33,11 +32,12 @@ export function Blog() {
           titleRef.current.style.opacity = '1';
 
           text.split('').forEach((char, i) => {
-            setTimeout(() => {
+            const id = setTimeout(() => {
               if (titleRef.current) {
                 titleRef.current.textContent += char;
               }
             }, i * 60);
+            timeoutsRef.current.push(id);
           });
         }
 
@@ -90,10 +90,18 @@ export function Blog() {
     triggersRef.current.push(trigger);
 
     return () => {
+      timeoutsRef.current.forEach(clearTimeout);
+      timeoutsRef.current = [];
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
       triggersRef.current.forEach((t) => t.kill());
       triggersRef.current = [];
     };
   }, []);
+
+  if (!blogConfig.title || blogConfig.posts.length === 0) return null;
 
   return (
     <section
@@ -143,6 +151,7 @@ export function Blog() {
                 <img
                   src={post.image}
                   alt={post.title}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
 
